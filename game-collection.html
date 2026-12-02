@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Game Shelf</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#e8edf3;--surface:#fff;--ink:#14213d;--muted:#5b6b85;--line:#cfd8e4;--accent:#2a5bd7;--accent-ink:#fff;--ok:#1f8a5b;--warn:#b7791f;--bad:#c0392b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1624;--surface:#18223a;--ink:#e8edf7;--muted:#94a3bf;--line:#2a3856;--accent:#6c93ff;--accent-ink:#0f1624;--ok:#4cc38a;--warn:#e0a84a;--bad:#ff7a6b}}
+:root[data-theme="dark"]{--bg:#0f1624;--surface:#18223a;--ink:#e8edf7;--muted:#94a3bf;--line:#2a3856;--accent:#6c93ff;--accent-ink:#0f1624;--ok:#4cc38a;--warn:#e0a84a;--bad:#ff7a6b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:clamp(2rem,6vw,3.2rem);font-weight:800;letter-spacing:-.03em;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 20px}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+.stat b{font-size:1.3rem;margin-right:6px}
+.stat span{color:var(--muted);font-size:.9rem}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:20px}
+.panel h2{font-size:1.1rem;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:3px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:12px}
+.bar{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+@media (max-width:640px){.bar{grid-template-columns:1fr 1fr}.bar>:first-child{grid-column:1/-1}}
+.scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:.95rem}
+th{color:var(--muted);font-weight:600;font-size:.85rem}
+tr:last-child td{border-bottom:0}
+td.t{font-weight:600}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.8rem;border:1px solid currentColor}
+.Backlog{color:var(--muted)}.Playing{color:var(--warn)}.Completed{color:var(--ok)}.Dropped{color:var(--bad)}
+td select{padding:3px 6px;width:auto}
+.del{color:var(--bad);padding:4px 10px}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.foot{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:10px;max-width:calc(100% - 32px);z-index:5}
+.toast[hidden]{display:none}
+.toast button{background:transparent;color:inherit;border:1px solid currentColor;padding:4px 12px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>My Game Shelf</h1>
+  <p class="sub">Add your games, then search, filter, and track what you’re playing.</p>
+
+  <div class="stats" id="stats"></div>
+
+  <form class="panel" id="form" onsubmit="return false">
+    <h2>Add a game</h2>
+    <div class="grid">
+      <div><label for="title">Title</label><input id="title" placeholder="Hades"></div>
+      <div><label for="platform">Platform</label>
+        <select id="platform"><option>PC</option><option>PlayStation</option><option>Xbox</option><option>Switch</option><option>Mobile</option><option>Other</option></select></div>
+      <div><label for="genre">Genre</label><input id="genre" placeholder="Roguelike"></div>
+      <div><label for="status">Status</label>
+        <select id="status"><option>Backlog</option><option>Playing</option><option>Completed</option><option>Dropped</option></select></div>
+      <div><label for="rating">Rating (0–10)</label><input id="rating" type="number" min="0" max="10" step="0.5" placeholder="9"></div>
+      <div><label for="hours">Hours played</label><input id="hours" type="number" min="0" step="0.5" placeholder="20"></div>
+    </div>
+    <div class="row"><button class="primary" id="add">Add game</button><span id="msg" class="sub" style="margin:0" role="status"></span></div>
+  </form>
+
+  <div class="bar">
+    <input id="q" placeholder="Search title or genre" aria-label="Search">
+    <select id="fp" aria-label="Filter by platform"><option value="">All platforms</option></select>
+    <select id="fs" aria-label="Filter by status"><option value="">All statuses</option><option>Backlog</option><option>Playing</option><option>Completed</option><option>Dropped</option></select>
+    <select id="sort" aria-label="Sort">
+      <option value="title">Sort: Title</option><option value="rating">Sort: Rating</option><option value="hours">Sort: Hours</option><option value="added">Sort: Newest</option>
+    </select>
+  </div>
+
+  <div class="scroll"><table>
+    <thead><tr><th>Title</th><th>Platform</th><th>Genre</th><th>Status</th><th>Rating</th><th>Hours</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+
+  <div class="foot">
+    <button id="export">Export JSON</button>
+    <button id="clear">Delete all</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" hidden><span id="tmsg"></span><button id="undo">Undo</button></div>
+<script>
+var KEY="gameShelf.v1", games=[], lastDel=null, toastTimer=null;
+var $=function(i){return document.getElementById(i)};
+function load(){
+  try{var raw=localStorage.getItem(KEY);if(raw)games=JSON.parse(raw)||[]}catch(e){games=[]}
+  if(!games.length){games=[
+    {id:1,title:"Hades",platform:"PC",genre:"Roguelike",status:"Completed",rating:9.5,hours:48,added:1},
+    {id:2,title:"Zelda: Tears of the Kingdom",platform:"Switch",genre:"Adventure",status:"Playing",rating:10,hours:70,added:2},
+    {id:3,title:"Elden Ring",platform:"PlayStation",genre:"Action RPG",status:"Backlog",rating:"",hours:0,added:3}]}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(games))}catch(e){}}
+function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML}
+function render(){
+  var q=$("q").value.toLowerCase(),fp=$("fp").value,fs=$("fs").value,s=$("sort").value;
+  var list=games.filter(function(g){
+    return (!q||(g.title+" "+g.genre).toLowerCase().indexOf(q)>-1)&&(!fp||g.platform===fp)&&(!fs||g.status===fs)});
+  list.sort(function(a,b){
+    if(s==="title")return a.title.localeCompare(b.title);
+    if(s==="added")return b.added-a.added;
+    return (Number(b[s])||0)-(Number(a[s])||0)});
+  $("rows").innerHTML=list.length?list.map(function(g){
+    return "<tr><td class='t'>"+esc(g.title)+"</td><td>"+esc(g.platform)+"</td><td>"+esc(g.genre||"–")+"</td>"+
+    "<td><select data-st='"+g.id+"' aria-label='Status'>"+["Backlog","Playing","Completed","Dropped"].map(function(o){
+      return "<option"+(o===g.status?" selected":"")+">"+o+"</option>"}).join("")+"</select></td>"+
+    "<td>"+(g.rating===""?"–":g.rating)+"</td><td>"+(g.hours||0)+"</td>"+
+    "<td><button class='del' data-del='"+g.id+"' aria-label='Delete "+esc(g.title)+"'>Delete</button></td></tr>"}).join("")
+    :"<tr><td colspan='7' class='empty'>No games match. Add one above or clear your filters.</td></tr>";
+  var plats=[];games.forEach(function(g){if(plats.indexOf(g.platform)<0)plats.push(g.platform)});
+  var cur=$("fp").value;
+  $("fp").innerHTML="<option value=''>All platforms</option>"+plats.map(function(p){return "<option"+(p===cur?" selected":"")+">"+esc(p)+"</option>"}).join("");
+  var c=function(st){return games.filter(function(g){return g.status===st}).length};
+  var hrs=games.reduce(function(a,g){return a+(Number(g.hours)||0)},0);
+  $("stats").innerHTML=[[games.length,"games"],[c("Playing"),"playing"],[c("Completed"),"completed"],[c("Backlog"),"in backlog"],[hrs,"hours played"]]
+    .map(function(x){return "<div class='stat'><b>"+x[0]+"</b><span>"+x[1]+"</span></div>"}).join("");
+}
+$("add").onclick=function(){
+  var t=$("title").value.trim();
+  if(!t){$("msg").textContent="Enter a title to add the game.";return}
+  games.push({id:Date.now(),title:t,platform:$("platform").value,genre:$("genre").value.trim(),status:$("status").value,
+    rating:$("rating").value===""?"":Number($("rating").value),hours:Number($("hours").value)||0,added:Date.now()});
+  save();["title","genre","rating","hours"].forEach(function(i){$(i).value=""});
+  $("msg").textContent="Added “"+t+"”.";render();
+};
+$("rows").addEventListener("click",function(e){
+  var id=e.target.getAttribute("data-del");
+  if(!id)return;
+  var idx=-1;games.forEach(function(g,i){if(String(g.id)===id)idx=i});
+  if(idx<0)return;
+  var g=games[idx];
+  if(!confirm("Delete “"+g.title+"” from your shelf?"))return;
+  games.splice(idx,1);lastDel={game:g,index:idx};save();render();
+  $("tmsg").textContent="Deleted “"+g.title+"”.";$("toast").hidden=false;
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){$("toast").hidden=true;lastDel=null},8000);
+});
+$("rows").addEventListener("change",function(e){
+  var id=e.target.getAttribute("data-st");
+  if(id){games.forEach(function(g){if(String(g.id)===id)g.status=e.target.value});save();render()}
+});
+["q","fp","fs","sort"].forEach(function(i){$(i).addEventListener("input",render)});
+$("undo").onclick=function(){
+  if(!lastDel)return;
+  games.splice(Math.min(lastDel.index,games.length),0,lastDel.game);
+  lastDel=null;save();render();$("toast").hidden=true;clearTimeout(toastTimer);
+};
+$("export").onclick=function(){
+  var w=window.open("","_blank");
+  if(w){w.document.write("<pre>"+esc(JSON.stringify(games,null,2))+"</pre>")}
+};
+$("clear").onclick=function(){
+  if(confirm("Delete every game from your shelf? This can’t be undone.")){games=[];save();render()}
+};
+load();render();
+</script>
+</body>
+</html>
